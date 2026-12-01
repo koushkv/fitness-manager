@@ -96,6 +96,13 @@ export function AppleHealthImport() {
   return (
     <div className="space-y-4">
       <Note>
+        Want new Apple Watch workouts to appear automatically? Set up{" "}
+        <Link href="/settings/sync" className="font-semibold underline">
+          Apple Health auto-sync
+        </Link>
+        . Use the one-off import below to bring in your history.
+      </Note>
+      <Note>
         On your iPhone open <b>Health</b> → tap your profile picture → <b>Export All Health Data</b>. Save the
         <code className="mx-1">export.zip</code> (AirDrop, Files or iCloud Drive) and choose it below. The file is read in
         your browser; only workouts and daily summaries are sent to your database. Large exports (1&nbsp;GB+) take a few

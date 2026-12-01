@@ -142,6 +142,9 @@ function UserMenu({ name, logout }: { name: string; logout: () => Promise<void> 
           <Link href="/settings" className="block px-4 py-2 text-sm hover:bg-canvas">
             Settings &amp; zones
           </Link>
+          <Link href="/settings/sync" className="block px-4 py-2 text-sm hover:bg-canvas">
+            Apple Health sync
+          </Link>
           <Link href="/gear" className="block px-4 py-2 text-sm hover:bg-canvas">
             Gear
           </Link>

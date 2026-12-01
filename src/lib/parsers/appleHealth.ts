@@ -2,29 +2,17 @@ import { Unzip, UnzipInflate, type UnzipFile } from "fflate";
 import type { ParsedActivity, Streams } from "@/lib/analysis/types";
 import type { Sport } from "@/lib/analysis/sports";
 import { XmlScanner, scanXml } from "./xml";
+import { parseHealthDate } from "./healthDate";
+import type { DailyHealth, HealthProfile } from "./healthTypes";
+
+export { parseHealthDate };
+export type { DailyHealth, HealthProfile };
 
 /**
  * Streaming importer for the Apple Health "Export All Health Data" archive
  * (export.zip → apple_health_export/export.xml + workout-routes/*.gpx).
  * Runs entirely in the browser; nothing is uploaded until parsing finishes.
  */
-
-export interface DailyHealth {
-  date: string;
-  weightKg?: number;
-  bodyFatPct?: number;
-  restingHr?: number;
-  hrvMs?: number;
-  sleepHours?: number;
-  caloriesIn?: number;
-  vo2maxReported?: number;
-}
-
-export interface HealthProfile {
-  birthDate?: string;
-  sex?: "male" | "female";
-  heightCm?: number;
-}
 
 export interface HealthImportResult {
   workouts: ParsedActivity[];
@@ -80,13 +68,6 @@ class Series {
     for (let k = lo; k < idx.length && this.start[idx[k]] <= b; k++) out.push(idx[k]);
     return out;
   }
-}
-
-/** "2024-01-01 07:00:00 -0800" → epoch ms */
-export function parseHealthDate(s: string | undefined): number {
-  if (!s || s.length < 19) return NaN;
-  const iso = `${s.slice(0, 10)}T${s.slice(11, 19)}${s.length >= 25 ? `${s.slice(20, 23)}:${s.slice(23, 25)}` : "Z"}`;
-  return Date.parse(iso);
 }
 
 const WORKOUT_TYPES: Record<string, Sport> = {

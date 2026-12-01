@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/register", "/setup", "/api/health"];
+// /api/sync/* authenticates with a personal bearer token instead of the session cookie.
+const PUBLIC_PATHS = ["/login", "/register", "/setup", "/api/health", "/api/sync"];
 
 /**
  * Optimistic auth gate: redirects to /login when no session cookie is present.

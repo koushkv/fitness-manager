@@ -359,3 +359,50 @@ export type Target = typeof targets.$inferSelect;
 export type StrengthSet = typeof strengthSets.$inferSelect;
 export type Segment = typeof segments.$inferSelect;
 export type Route = typeof routes.$inferSelect;
+
+/** Personal access tokens for automatic sync (e.g. Health Auto Export, Apple Shortcuts). */
+export const apiTokens = pgTable(
+  "api_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** sha256 of the token; the token itself is shown once and never stored */
+    tokenHash: text("token_hash").notNull(),
+    /** first characters of the token, for recognising it in the UI */
+    prefix: text("prefix").notNull(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("api_tokens_hash_idx").on(t.tokenHash), index("api_tokens_user_idx").on(t.userId)],
+);
+
+/** One row per sync request received, for the sync status page. */
+export const syncEvents = pgTable(
+  "sync_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenId: uuid("token_id").references(() => apiTokens.id, { onDelete: "set null" }),
+    source: text("source").notNull(), // health_auto_export | shortcut
+    automation: text("automation"),
+    status: text("status").notNull(), // ok | partial | error
+    workoutsReceived: integer("workouts_received").notNull().default(0),
+    workoutsCreated: integer("workouts_created").notNull().default(0),
+    workoutsDuplicate: integer("workouts_duplicate").notNull().default(0),
+    daysOfMetrics: integer("days_of_metrics").notNull().default(0),
+    bytes: integer("bytes").notNull().default(0),
+    durationMs: integer("duration_ms").notNull().default(0),
+    messages: jsonb("messages").$type<string[]>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sync_events_user_created_idx").on(t.userId, t.createdAt)],
+);
+
+export type ApiToken = typeof apiTokens.$inferSelect;
+export type SyncEvent = typeof syncEvents.$inferSelect;

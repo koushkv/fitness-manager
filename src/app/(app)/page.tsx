@@ -8,10 +8,11 @@ import { getAthleteContext } from "@/lib/server/athlete";
 import { activitiesBetween, getFitnessTimeline, recentActivities } from "@/lib/server/queries";
 import { loadFor } from "@/lib/server/derived";
 import { getVo2Summary, racePredictions } from "@/lib/server/performance";
+import { lastSync } from "@/lib/server/sync";
 import { addTo, emptyTotals, goalProgress } from "@/lib/server/totals";
 import { trainingStatus } from "@/lib/analysis/status";
 import { formLabel } from "@/lib/analysis/load";
-import { addDays, formatDistance, formatDuration, formatElevation, formatNumber, localDateKey, weekStart } from "@/lib/format";
+import { addDays, formatDate, formatDistance, formatDuration, formatElevation, formatNumber, formatTime, localDateKey, weekStart } from "@/lib/format";
 import { SPORT_GROUPS } from "@/lib/analysis/sports";
 import { Badge, ButtonLink, Card, CardBody, CardHeader, EmptyState, ProgressBar, Stat } from "@/components/ui";
 import { ActivityCard } from "@/components/activity/ActivityCard";
@@ -35,13 +36,14 @@ export default async function Dashboard() {
   const yearStart = `${today.slice(0, 4)}-01-01`;
   const since = new Date(Date.now() - 400 * 86400000);
 
-  const [feed, yearActs, goalRows, [{ total }], timeline, vo2] = await Promise.all([
+  const [feed, yearActs, goalRows, [{ total }], timeline, vo2, sync] = await Promise.all([
     recentActivities(user.id, 12),
     activitiesBetween(user.id, since, new Date(Date.now() + 86400000)),
     db.select().from(goals).where(eq(goals.userId, user.id)),
     db.select({ total: count() }).from(activities).where(eq(activities.userId, user.id)),
     getFitnessTimeline(ctx),
     getVo2Summary(ctx),
+    lastSync(user.id),
   ]);
 
   if (total === 0) {
@@ -170,6 +172,21 @@ export default async function Dashboard() {
                 </span>
               </div>
             ))}
+          </CardBody>
+        </Card>
+        <Card>
+          <CardBody>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold">Apple Health sync</p>
+              <Link href="/settings/sync" className="text-xs font-medium text-brand-700">
+                {sync ? "Status" : "Set up"}
+              </Link>
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              {sync
+                ? `Last received ${formatDate(sync.createdAt, ctx.tz, "weekday")} ${formatTime(sync.createdAt, ctx.tz)} · ${sync.status === "ok" ? "OK" : sync.status}`
+                : "Send Apple Watch workouts and health data here automatically."}
+            </p>
           </CardBody>
         </Card>
         {ctx.missing.length ? (

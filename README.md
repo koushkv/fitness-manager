@@ -10,7 +10,8 @@ estimate names its method and inputs.
 **Activities**
 - Upload FIT, GPX and TCX files, including gzipped files and bulk uploads. These come from Garmin, Coros, Wahoo,
   Suunto, Polar, Zwift and Strava exports.
-- Import Apple Health / Apple Watch data from the Health app's `export.zip`. The archive is parsed in the browser.
+- **Automatic Apple Health / Apple Watch sync** (see below), plus a one-off import of the Health app's
+  `export.zip`. The archive is parsed in the browser.
   The import includes:
   - workouts with GPS routes and heart rate
   - running power, cycling power and cadence
@@ -122,12 +123,38 @@ Settings changes (max/resting HR, LTHR, FTP, threshold pace, weight) apply to yo
 activity stores raw streams plus settings-independent summaries such as HR histograms, NP, NGP and steady-state
 windows.
 
-## Apple Watch sync
+## Apple Health & Apple Watch auto-sync
 
-Today, Apple Watch data comes in through **Upload → Apple Health**, using the `export.zip` from the iPhone Health
-app. Apple offers no web API for HealthKit, so continuous background sync needs an iOS companion. A Shortcut or an
-app such as Health Auto Export would POST to an ingest endpoint. That is the planned next step, and the
-`/api/activities` endpoint already accepts the normalised activity format.
+Apple offers no web API for HealthKit, so an iPhone app sends the data:
+
+1. In the app, open **Account menu → Apple Health sync** and create a sync token.
+2. Install [Health Auto Export – JSON+CSV](https://apps.apple.com/app/id1115567069) on your iPhone (its REST API
+   automations are a premium feature).
+3. Create two **REST API** automations pointing at `https://<your-app>/api/sync/health-auto-export`, with the header
+   `Authorization: Bearer <token>`. The in-app page has exact settings and copy buttons.
+   - **Workouts** automation: JSON, Version 2, Include Route Data, Include Workout Metrics, Time Grouping Seconds,
+     Since Last Sync, Batch Requests on.
+   - **Health Metrics** automation: weight, body fat, resting HR, HRV, VO2 max, sleep, dietary energy; Summarize Data
+     on, daily grouping.
+
+What arrives on each sync:
+
+- **Apple Watch workouts:** GPS route, heart rate, running/cycling power and cadence, distance, elevation and
+  calories. Each is analysed exactly like an uploaded file: splits, best efforts, zones, load, segments and VO2max.
+- **Daily metrics:** they feed recovery, weight trends and predictions.
+
+How it behaves:
+
+- **Duplicates:** workouts already present are skipped by start time, so re-sending is always safe.
+- **Retries:** if a request runs out of time, the endpoint returns 503 so the app retries. Already-stored workouts are
+  skipped as duplicates on the retry.
+- **iOS limits:** Health data is only readable while the phone is unlocked, and background run timing is up to iOS.
+  Opening Health Auto Export triggers a sync immediately.
+
+A free alternative for daily metrics only (not workouts) is an Apple Shortcut that POSTs a small JSON body to
+`/api/sync/daily`. The steps are in the app.
+
+Your history can also be imported in one go from the Health app's `export.zip` (**Upload → Apple Health**).
 
 ## Development
 

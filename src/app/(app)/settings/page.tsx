@@ -150,6 +150,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       <Card>
         <CardHeader title="Your data" subtitle="Export everything or import more" />
         <CardBody className="flex flex-wrap gap-3 text-sm">
+          <Link href="/settings/sync" className="font-medium text-brand-700 hover:underline">
+            Apple Health / Apple Watch auto-sync →
+          </Link>
           <Link href="/settings/data" className="font-medium text-brand-700 hover:underline">
             Import / export data →
           </Link>
