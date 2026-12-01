@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { isDbConfigured } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { ownerExists } from "@/lib/auth/registration";
@@ -8,6 +9,7 @@ import { LoginForm } from "../AuthForms";
 export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  await connection();
   if (!isDbConfigured()) redirect("/setup");
   if (!(await ownerExists())) redirect("/register");
   if (await getCurrentUser()) redirect("/");

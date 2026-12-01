@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { isDbConfigured } from "@/lib/db";
 import { Logo } from "@/components/Logo";
 
 export const metadata: Metadata = { title: "Setup" };
 
-export default function SetupPage() {
+export default async function SetupPage() {
+  await connection();
   if (isDbConfigured()) redirect("/login");
   return (
     <div className="min-h-screen">

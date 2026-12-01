@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { isDbConfigured } from "@/lib/db";
 import { ownerExists } from "@/lib/auth/registration";
 import { OwnerSetupForm } from "../AuthForms";
@@ -8,6 +9,7 @@ export const metadata: Metadata = { title: "Create your login" };
 
 /** First-run only: creates the single owner login. Gone once the owner exists. */
 export default async function OwnerSetupPage() {
+  await connection();
   if (!isDbConfigured()) redirect("/setup");
   if (await ownerExists()) redirect("/login");
   return (
