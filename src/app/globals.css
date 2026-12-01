@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-brand-50: #effcf9;
+  --color-brand-100: #c9f6ec;
+  --color-brand-200: #94ecd9;
+  --color-brand-300: #57dbc3;
+  --color-brand-400: #26c1a9;
+  --color-brand-500: #0fa690;
+  --color-brand-600: #0a8575;
+  --color-brand-700: #0d6a5f;
+  --color-brand-800: #10554d;
+  --color-brand-900: #124741;
+
+  --color-canvas: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-line: #e3e5ea;
+  --color-ink: #1d2025;
+  --color-muted: #646b76;
+  --color-faint: #9aa1ab;
+
+  --color-hr: #e0483e;
+  --color-pace: #2f6fe4;
+  --color-elev: #8f99a6;
+  --color-power: #8a4fd8;
+  --color-cad: #d9468f;
+  --color-fitness: #2f6fe4;
+  --color-fatigue: #d9468f;
+  --color-form: #d99a1c;
+
+  --color-z1: #a7b4c2;
+  --color-z2: #4f9ae8;
+  --color-z3: #3fb37f;
+  --color-z4: #f0a02b;
+  --color-z5: #e0483e;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+/* tabular numbers everywhere numbers matter */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leaflet container should not overlay the sticky nav */
+.leaflet-container {
+  z-index: 0;
+  font-family: var(--font-sans);
+}
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 1 !important;
+}
+
+/* focus ring */
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
