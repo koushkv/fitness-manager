@@ -91,7 +91,18 @@ export async function matchedActivities(userId: string, a: Activity): Promise<Ma
         c.fingerprint &&
         fingerprintDistance(c.fingerprint, a.fingerprint!) < tolerance,
     )
-    .map(({ fingerprint: _f, sport: _s, ...rest }) => rest)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      startTime: c.startTime,
+      distanceM: c.distanceM,
+      movingS: c.movingS,
+      elapsedS: c.elapsedS,
+      avgSpeed: c.avgSpeed,
+      avgHr: c.avgHr,
+      avgPower: c.avgPower,
+      elevationGainM: c.elevationGainM,
+    }))
     .sort((x, y) => x.startTime.getTime() - y.startTime.getTime());
 }
 

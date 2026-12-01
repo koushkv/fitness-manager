@@ -24,9 +24,10 @@ const GROUPS: Group[] = [
   },
   {
     label: "Performance",
-    match: ["/insights", "/records"],
+    match: ["/insights", "/records", "/plan"],
     items: [
       { href: "/insights", label: "Predictions & Targets", desc: "VO2max, race times, stamina, strength, weight" },
+      { href: "/plan", label: "Training Plan", desc: "Periodised plan for your goal race" },
       { href: "/records", label: "Personal Records", desc: "Best efforts and power curve" },
     ],
   },

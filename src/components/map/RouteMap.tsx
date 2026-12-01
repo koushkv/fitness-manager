@@ -38,7 +38,7 @@ export type BasemapKey = keyof typeof BASEMAPS;
 
 export function addBasemaps(Lm: typeof L, map: L.Map, initial: BasemapKey = "map") {
   const layers: Record<string, L.TileLayer> = {};
-  for (const [k, b] of Object.entries(BASEMAPS)) {
+  for (const b of Object.values(BASEMAPS)) {
     layers[b.label] = Lm.tileLayer(b.url, { attribution: b.attribution, maxZoom: b.maxZoom, detectRetina: true });
   }
   layers[BASEMAPS[initial].label].addTo(map);

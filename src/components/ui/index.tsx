@@ -87,23 +87,26 @@ export function ButtonLink({
   );
 }
 
+/** Width defaults to full unless the caller passes its own w-* class. */
+const widthOf = (className?: string) => (className && /(^|\s)(sm:|md:|lg:)?w-/.test(className) ? "" : "w-full");
+
 export const inputClass =
-  "block w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-canvas";
+  "block rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-faint focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-canvas";
 
 export function Input({ className, ...rest }: ComponentProps<"input">) {
-  return <input className={clsx(inputClass, className)} {...rest} />;
+  return <input className={clsx(inputClass, widthOf(className), className)} {...rest} />;
 }
 
 export function Select({ className, children, ...rest }: ComponentProps<"select">) {
   return (
-    <select className={clsx(inputClass, "pr-8", className)} {...rest}>
+    <select className={clsx(inputClass, widthOf(className), "pr-8", className)} {...rest}>
       {children}
     </select>
   );
 }
 
 export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
-  return <textarea className={clsx(inputClass, "min-h-20", className)} {...rest} />;
+  return <textarea className={clsx(inputClass, widthOf(className), "min-h-20", className)} {...rest} />;
 }
 
 export function Field({

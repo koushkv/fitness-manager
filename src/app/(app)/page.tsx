@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { and, count, eq, gte, inArray } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { activities, bestEfforts, goals } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/dal";
