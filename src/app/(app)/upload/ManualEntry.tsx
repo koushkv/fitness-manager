@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { createManualActivity, type FormState } from "@/lib/actions/activities";
 import { Button, Field, FormMessage, Input, Select, Textarea } from "@/components/ui";
-import { SportSelect } from "./FileUploader";
+import { SportSelect } from "@/components/ui/SportSelect";
 import { distanceUnit, elevationUnit, type Units } from "@/lib/format";
 
 export function ManualEntry({ units, today }: { units: Units; today: string }) {

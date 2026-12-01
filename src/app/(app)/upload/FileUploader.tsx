@@ -6,11 +6,12 @@ import clsx from "clsx";
 import { CheckCircle2, FileUp, Loader2, AlertTriangle, Copy } from "lucide-react";
 import { parseActivityFile } from "@/lib/parsers";
 import { summarize } from "@/lib/analysis/summarize";
-import { SPORT_GROUPS, SPORTS, type Sport } from "@/lib/analysis/sports";
+import type { Sport } from "@/lib/analysis/sports";
+import { SportSelect } from "@/components/ui/SportSelect";
 import type { ParsedActivity } from "@/lib/analysis/types";
 import { uploadActivity } from "@/lib/client/upload";
 import { formatDistance, formatDuration, type Units } from "@/lib/format";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
 
 type Item = {
   key: string;
@@ -23,22 +24,6 @@ type Item = {
   preview?: { distanceM: number; movingS: number };
   result?: { id: string; name: string };
 };
-
-export function SportSelect({ value, onChange, name }: { value: string; onChange?: (s: Sport) => void; name?: string }) {
-  return (
-    <Select name={name} value={value} onChange={(e) => onChange?.(e.target.value as Sport)} className="h-9 py-1">
-      {SPORT_GROUPS.map((g) => (
-        <optgroup key={g.key} label={g.label}>
-          {g.sports.map((s) => (
-            <option key={s} value={s}>
-              {SPORTS[s].label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </Select>
-  );
-}
 
 export function FileUploader({ units }: { units: Units }) {
   const [items, setItems] = useState<Item[]>([]);
@@ -86,6 +71,7 @@ export function FileUploader({ units }: { units: Units }) {
   };
 
   const readyCount = items.filter((i) => i.status === "ready").length;
+  const parsing = items.some((i) => i.status === "parsing");
 
   return (
     <div>
@@ -191,8 +177,8 @@ export function FileUploader({ units }: { units: Units }) {
             <button type="button" className="text-sm text-muted hover:text-ink" onClick={() => setItems([])} disabled={busy}>
               Clear list
             </button>
-            <Button type="button" onClick={uploadAll} disabled={busy || readyCount === 0}>
-              {busy ? "Saving…" : `Save ${readyCount} ${readyCount === 1 ? "activity" : "activities"}`}
+            <Button type="button" onClick={uploadAll} disabled={busy || parsing || readyCount === 0}>
+              {busy ? "Saving…" : parsing ? "Reading files…" : `Save ${readyCount} ${readyCount === 1 ? "activity" : "activities"}`}
             </Button>
           </div>
         </div>
